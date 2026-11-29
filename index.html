@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undangan Ulang Tahun</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+
+    * { box-sizing: border-box; }
+    :root {
+      --cream: #fffaf4;
+      --pink: #f5dfe1;
+      --rose: #b77c82;
+      --gold: #b99a62;
+      --ink: #514247;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255,255,255,.9), transparent 28%),
+        radial-gradient(circle at 88% 82%, rgba(245,223,225,.8), transparent 30%),
+        #eadbd4;
+    }
+
+    .invitation {
+      position: relative;
+      perspective: 1800px;
+      transform-style: preserve-3d;
+      width: min( min(92vw, 440px), 440px );
+      height: min( min(88vh, 780px), 780px );
+      min-height: 560px;
+      overflow: hidden;
+      border: 1px solid rgba(185,154,98,.55);
+      border-radius: 220px 220px 18px 18px;
+      background: var(--cream);
+      box-shadow: 0 24px 70px rgba(77,54,54,.2);
+    }
+
+    .invitation::before, .invitation::after {
+      content: '✧';
+      position: absolute;
+      z-index: 3;
+      color: var(--gold);
+      font-size: 24px;
+      pointer-events: none;
+      animation: twinkle 3.5s ease-in-out infinite;
+    }
+    .invitation::before { top: 10%; left: 10%; }
+    .invitation::after { right: 10%; bottom: 12%; animation-delay: 1.2s; }
+
+    /* Setiap slide menjadi satu lembar halaman yang bisa dibalik. */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 54px 30px 72px;
+      text-align: center;
+      background: var(--cream);
+      transform: rotateY(0deg);
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform .95s cubic-bezier(.645,.045,.355,1);
+      pointer-events: none;
+      will-change: transform;
+    }
+    /* Halaman pertama berada paling atas, lalu bertumpuk seperti buku. */
+    .slide:nth-of-type(1) { z-index: 4; }
+    .slide:nth-of-type(2) { z-index: 3; }
+    .slide:nth-of-type(3) { z-index: 2; }
+    .slide:nth-of-type(4) { z-index: 1; }
+
+    .slide.current { pointer-events: auto; }
+    .slide.flipped { transform: rotateY(-180deg); }
+
+    /* Bayangan tipis memberi kesan kertas saat sedang dibalik. */
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, rgba(83,61,54,.18), transparent 35%);
+      transition: opacity .45s ease;
+    }
+    .slide.flipped::after { opacity: .5; }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    h1, h2, .script {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+    }
+    h1 {
+      margin: 8px 0 14px;
+      font-size: clamp(38px, 10vw, 54px);
+      line-height: 1.12;
+      color: #805d62;
+    }
+    h2 {
+      margin: 8px 0 18px;
+      font-size: clamp(30px, 8vw, 40px);
+      line-height: 1.2;
+      color: #805d62;
+    }
+    p { line-height: 1.8; font-size: 13px; }
+    .small { max-width: 290px; color: #86777a; }
+    .name {
+      margin: 5px 0 12px;
+      color: var(--rose);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28px;
+      font-style: italic;
+    }
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 150px;
+      margin: 18px auto;
+      color: var(--gold);
+      font-size: 17px;
+    }
+    .ornament::before, .ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .ornament::after { transform: rotate(180deg); }
+
+    .flower {
+      margin: 4px 0 18px;
+      color: #c69b9c;
+      font-size: 48px;
+      line-height: 1;
+      filter: drop-shadow(0 5px 5px rgba(160,110,110,.12));
+    }
+    .date-card {
+      margin: 16px 0;
+      padding: 13px 22px;
+      border-top: 1px solid rgba(185,154,98,.6);
+      border-bottom: 1px solid rgba(185,154,98,.6);
+      color: #927b68;
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .quote {
+      max-width: 300px;
+      margin: 12px 0;
+      color: #6d5b60;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      font-style: italic;
+      line-height: 1.65;
+    }
+    .signature {
+      margin-top: 18px;
+      color: var(--rose);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-style: italic;
+    }
+
+    .btn {
+      margin-top: 24px;
+      padding: 12px 24px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      color: #fffdf9;
+      background: #b58d76;
+      font: 600 10px 'DM Sans', sans-serif;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+      box-shadow: 0 7px 18px rgba(142,103,91,.16);
+    }
+    .btn:hover { transform: translateY(-3px); background: #9e7868; box-shadow: 0 10px 22px rgba(142,103,91,.22); }
+    .btn:active { transform: scale(.97); }
+
+    .navigation {
+      position: absolute;
+      z-index: 20;
+      right: 0;
+      bottom: 22px;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #ddc8c2;
+      cursor: pointer;
+      transition: width .3s ease, background .3s ease;
+    }
+    .dot.active { width: 22px; border-radius: 8px; background: var(--gold); }
+    .corner {
+      position: absolute;
+      z-index: 15;
+      width: 52px;
+      height: 52px;
+      border-color: rgba(185,154,98,.6);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .top-left { top: 18px; left: 18px; border-width: 1px 0 0 1px; }
+    .top-right { top: 18px; right: 18px; border-width: 1px 1px 0 0; }
+    .bottom-left { bottom: 18px; left: 18px; border-width: 0 0 1px 1px; }
+    .bottom-right { right: 18px; bottom: 18px; border-width: 0 1px 1px 0; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .45; transform: scale(.85) rotate(0); }
+      50% { opacity: 1; transform: scale(1.15) rotate(18deg); }
+    }
+    @media (max-width: 380px) {
+      .invitation { min-height: 520px; }
+      .slide { padding-right: 23px; padding-left: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="invitation" aria-label="Undangan ulang tahun digital">
+    <span class="corner top-left"></span><span class="corner top-right"></span>
+    <span class="corner bottom-left"></span><span class="corner bottom-right"></span>
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" aria-hidden="false">
+      <p class="eyebrow">A special day for someone special</p>
+      <div class="flower">❀</div>
+      <p class="script" style="font-size:20px; color:#a88978; margin:0;">You Are My Favorite Person</p>
+      <h1>Happy<br>Birthday</h1>
+      <div class="ornament">✦</div>
+      <p class="name nama-target">Nama Dia</p>
+      <p class="small">Satu Hari Yang Istimewa Untuk Seseorang Yang Juga Istimewa.</p>
+      <button class="btn" data-next>Buka Ucapan</button>
+    </section>
+
+    <!-- SLIDE 2: GREETING -->
+    <section class="slide" aria-hidden="true">
+      <p class="eyebrow">With love & warm wishes</p>
+      <div class="flower">♡</div>
+      <h2>Hari yang<br>Istimewa</h2>
+      <div class="ornament">✧</div>
+      <p class="small">Selamat ulang tahun! 🤍 Semoga bertambahnya usiamu membawa lebih banyak kebahagiaan, ketenangan, dan hal-hal baik dalam hidupmu. Jangan pernah merasa sendiri dalam menghadapi dunia. Semoga segala doa yang belum terucap satu per satu menemukan jalannya untuk menjadi nyata. Tetaplah menjadi dirimu yang berharga. Bahagia selalu, ya!.</p>
+      <div class="date-card">A beautiful new chapter begins</div>
+      <p class="name nama-target">Nama Dia</p>
+      <button class="btn" data-next>Lanjutkan</button>
+    </section>
+
+    <!-- SLIDE 3: BIRTHDAY WISH -->
+    <section class="slide" aria-hidden="true">
+      <p class="eyebrow">A little message for you</p>
+      <div class="flower">✿</div>
+      <h2>Doa Terbaik</h2>
+      <div class="ornament">✦</div>
+      <p class="quote">“Mudahan Ikam Dipanjangkan Umur Dalam Keberkahan, Kebaikan, Dan Kebahagiaan Muhadan Ikam Selalu Dikelilingi Oleh Orang-Orang Yang Ikam Sayangi Dan Orang-Orang Yang Menyayangi, Serta Mendo'a Akan Ikam”</p>
+      <p class="small">Aku Tahu Ae Km tu Kada Katuju Yang Alay Kaini, Tapi Ini Ucapan Dariku San Kam</p>
+      <button class="btn" data-next>Baca Pesan Terakhir</button>
+    </section>
+
+    <!-- SLIDE 4: CLOSING -->
+    <section class="slide" aria-hidden="true">
+      <p class="eyebrow">My Wish For You</p>
+      <div class="flower">❀</div>
+      <h2>Once Again,<br>Happy Birthday!</h2>
+      <div class="ornament">♡</div>
+      <p class="small">Teruslah Menjadi Mawar Kesukaanku Yang Berduri Dan Sulit Tuk Dipetik, "Do'akan Usahamu Dan Usahakan Do'amu", I Have High Hopes For You</p>
+      <p class="name nama-target">Nama Dia</p>
+      <p class="signature">With love, always.</p>
+      <button class="btn" id="replay">Ulangi dari Awal</button>
+    </section>
+
+    <nav class="navigation" aria-label="Navigasi slide">
+      <button class="dot active" aria-label="Slide 1" data-slide="0"></button>
+      <button class="dot" aria-label="Slide 2" data-slide="1"></button>
+      <button class="dot" aria-label="Slide 3" data-slide="2"></button>
+      <button class="dot" aria-label="Slide 4" data-slide="3"></button>
+    </nav>
+  </main>
+
+  <script>
+    // GANTI NAMA DI SINI
+    const nama = 'Nur Fadila';
+
+    // Menampilkan nama yang sudah kamu tulis di atas pada semua slide
+    document.querySelectorAll('.nama-target').forEach((elemen) => {
+      elemen.textContent = nama;
+    });
+
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let slideAktif = 0;
+
+    function tampilkanSlide(index) {
+      const tujuan = (index + slides.length) % slides.length;
+      if (tujuan === slideAktif) return;
+
+      slideAktif = tujuan;
+
+      slides.forEach((slide, i) => {
+        // Semua halaman sebelum tujuan berada dalam posisi sudah dibalik.
+        slide.classList.toggle('flipped', i < slideAktif);
+        slide.classList.toggle('current', i === slideAktif);
+        slide.setAttribute('aria-hidden', i === slideAktif ? 'false' : 'true');
+      });
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === slideAktif);
+      });
+    }
+
+    // Siapkan tumpukan halaman awal seperti buku yang masih tertutup.
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('current', i === 0);
+      slide.classList.toggle('flipped', i < slideAktif);
+    });
+
+    document.querySelectorAll('[data-next]').forEach((tombol) => {
+      tombol.addEventListener('click', () => tampilkanSlide(slideAktif + 1));
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        tampilkanSlide(Number(dot.dataset.slide));
+      });
+    });
+
+    document.getElementById('replay').addEventListener('click', () => {
+      tampilkanSlide(0);
+    });
+
+    // Bisa berpindah slide menggunakan tombol panah keyboard
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') tampilkanSlide(slideAktif + 1);
+      if (event.key === 'ArrowLeft') tampilkanSlide(slideAktif - 1);
+    });
+
+    // Mendukung usapan kiri/kanan pada layar HP
+    let sentuhanAwalX = 0;
+    const kartu = document.querySelector('.invitation');
+
+    kartu.addEventListener('touchstart', (event) => {
+      sentuhanAwalX = event.changedTouches[0].screenX;
+    }, { passive: true });
+
+    kartu.addEventListener('touchend', (event) => {
+      const selisih = event.changedTouches[0].screenX - sentuhanAwalX;
+      if (Math.abs(selisih) > 55) {
+        tampilkanSlide(slideAktif + (selisih < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
